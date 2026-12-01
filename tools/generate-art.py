@@ -27,7 +27,10 @@ T = dict(
     case='#040b16', dial_in='#10365e', dial_out='#081d38', rehaut='#2a5a8a',
     lume='#f5f9fb', rim_hi='#e2e8ee', rim_lo='#6f8296', rim_w=1.4, shadow=0.55,
     minute_tick='#b8cbe0', five_tick='#f5f9fb', quarter_tick='#ff9a2e',
-    hour='#f5f9fb', minute='#ff9a2e', facet=0.08,
+    hour='#f5f9fb', minute='#ff9a2e',
+    # Two-facet ridge: (white mixed into the lit half, black mixed into the shaded half).
+    # Orange is mostly lightened so its shaded half keeps contrast against the blue dial.
+    facet={'hour': (0.0, 0.18), 'minute': (0.25, 0.06)},
     hand_rim='#0b1c31', hand_rim_w=1.5, hand_halo=0.6,
     collet='#c3ccd6', collet_edge='#3d4d60',
     second='#f5f9fb', second_w=2.0, hub_dot='#ff9a2e',
@@ -260,7 +263,11 @@ def build_hand(kind):
     paint(img, lume, T[kind])
     half = mask(w, h)
     ImageDraw.Draw(half).rectangle([P(px), 0, P(w), P(h)], fill=255)
-    paint(img, ImageChops.multiply(lume, half), '#000000', T['facet'])  # two-facet ridge
+    light, dark = T['facet'][kind]
+    lit = ImageChops.subtract(lume, half)
+    if light:
+        paint(img, lit, '#ffffff', light)
+    paint(img, ImageChops.multiply(lume, half), '#000000', dark)
     paint(img, boss, T['collet'])
     paint(img, ImageChops.subtract(boss, erode(boss, 1.0)), T['collet_edge'])
     return img
