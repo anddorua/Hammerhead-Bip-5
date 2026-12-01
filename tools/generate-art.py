@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parents[1]
 assets = root / 'assets' / '320x380-bip-5'
 scale = 4
 width, height = 320, 380
-center = (160, 181)
+center = (160, 154)
 navy = '#070c16'
 light = '#f3ffe9'
 white = '#ffffff'
@@ -54,13 +54,14 @@ def text(draw, text_value, xy, size, family='DejaVuSans-Bold.ttf'):
 
 dial = canvas(width, height, 'black')
 d = ImageDraw.Draw(dial)
-rounded(d, (2, 2, 317, 377), 37, navy)
+rounded(d, (10, 4, 310, 304), 34, navy)
 
 # The 60 ticks are aligned radially, even across the corners of the rounded rectangle.
 def inside(x, y):
-    cx = min(40, max(0, 46 - x, x - 274))
-    cy = min(40, max(0, 46 - y, y - 334))
-    return cx * cx + cy * cy <= 40 * 40 and 6 <= x <= 314 and 6 <= y <= 374
+    cx = max(0, 46 - x, x - 274)
+    cy = max(0, 40 - y, y - 268)
+    return cx * cx + cy * cy <= 34 * 34 and 12 <= x <= 308 and 6 <= y <= 302
+
 
 for tick in range(60):
     angle = math.tau * tick / 60
@@ -78,25 +79,25 @@ for tick in range(60):
          (center[0] + end * dx, center[1] + end * dy),
          cyan if tick % 15 == 0 else white, 5 if tick % 5 == 0 else 1.7)
 
-polygon(d, [(132, 25), (188, 25), (160, 73)], '#293740')
-polygon(d, [(135, 28), (185, 28), (160, 69)], light)
-for box in [(24, 172, 66, 188), (254, 172, 296, 188), (152, 306, 168, 351)]:
+polygon(d, [(136, 25), (184, 25), (160, 66)], '#293740')
+polygon(d, [(139, 28), (181, 28), (160, 62)], light)
+for box in [(27, 147, 63, 161), (257, 147, 293, 161), (153, 253, 167, 286)]:
     rounded(d, box, 2, light, '#42514f', 1.3)
-for x, y in [(77, 51), (243, 51), (41, 110), (279, 110),
-             (41, 252), (279, 252), (77, 317), (243, 317)]:
+for x, y in [(102, 54), (218, 54), (60, 96), (260, 96),
+             (60, 212), (260, 212), (102, 254), (218, 254)]:
     ellipse(d, (x-12, y-12, x+12, y+12), light, '#42514f', 1.3)
 shark = subprocess.check_output([
     'inkscape', str(root / 'art' / 'hammerhead.svg'), '--export-type=png',
     '--export-filename=-', f'--export-width={60*scale}', f'--export-height={22*scale}'
 ])
-dial.alpha_composite(Image.open(io.BytesIO(shark)).convert('RGBA'), point((130, 91)))
+dial.alpha_composite(Image.open(io.BytesIO(shark)).convert('RGBA'), point((130, 78)))
 save(dial, 'dial.png')
 
 hands = {}
 for name, w, h, pivot, color in [
-    ('hour', 25, 111, (12, 106), light),
-    ('minute', 21, 145, (10, 140), cyan),
-    ('second', 15, 148, (7, 143), orange),
+    ('hour', 25, 96, (12, 91), light),
+    ('minute', 21, 123, (10, 118), cyan),
+    ('second', 15, 133, (7, 128), orange),
 ]:
     hand = canvas(w, h)
     hd = ImageDraw.Draw(hand)
@@ -123,22 +124,23 @@ save(hub, 'hub.png')
 
 readouts = canvas(width, height)
 rd = ImageDraw.Draw(readouts)
-for box in [(116, 71, 213, 89), (103, 216, 219, 235), (106, 240, 214, 261)]:
-    rounded(rd, box, 4, '#070c16')
-rounded(rd, (120, 73, 153, 87), 3, navy, white, 1.4)
-rounded(rd, (153, 77, 157, 83), 1, navy, white, 1.2)
-text(rd, '%', (206, 80), 18)
-text(rd, 'CLUJ', (126, 225), 18)
-line(rd, (107, 250), (129, 250), cyan, 2)
-line(rd, (191, 250), (213, 250), cyan, 2)
-rounded(rd, (133, 266, 187, 300), 6, navy, light, 2)
+# Both footer rows are below the 300-pixel square and outside all hand sweeps.
+rounded(rd, (0, 309, 319, 379), 0, 'black')
+rounded(rd, (14, 320, 45, 336), 3, navy, white, 1.4)
+rounded(rd, (45, 325, 49, 331), 1, navy, white, 1.2)
+text(rd, '%', (105, 328), 21)
+text(rd, 'CLUJ', (170, 328), 20)
+line(rd, (81, 360), (96, 360), cyan, 2)
+line(rd, (222, 360), (237, 360), cyan, 2)
+rounded(rd, (164, 345, 212, 375), 5, navy, light, 1.5)
+
 save(readouts, 'readouts.png')
 
 glyphs = {}
 for prefix, chars, w, h, size in [
-    ('readout', '0123456789:- ', 13, 20, 19),
+    ('readout', '0123456789:- ', 15, 24, 22),
     ('weekday', 'ADEFINMORSTUHW- ', 15, 20, 19),
-    ('date', '0123456789- ', 19, 28, 28),
+
 ]:
     for char in chars:
         glyph = canvas(w, h)
@@ -147,6 +149,11 @@ for prefix, chars, w, h, size in [
         filename = {' ': 'blank', ':': 'colon', '-': 'dash'}.get(char, char)
         glyphs[(prefix, char)] = glyph
         save(glyph, f'{prefix}/{filename}.png')
+
+for number in ['--'] + list(range(1, 32)):
+    day = canvas(44, 28)
+    text(ImageDraw.Draw(day), str(number), (22, 14), 28, 'DejaVuSansMono-Bold.ttf')
+    save(day, f'day/{number}.png')
 
 def preview(hour, minute, second):
     result = dial.copy()
@@ -157,15 +164,18 @@ def preview(hour, minute, second):
         rotating.alpha_composite(hand, point((center[0]-pivot[0], center[1]-pivot[1])))
         result.alpha_composite(rotating.rotate(-angle, center=point(center),
                                                resample=Image.Resampling.BICUBIC))
-    result.alpha_composite(hub, point((148, 169)))
+    result.alpha_composite(hub, point((148, 142)))
     result.alpha_composite(readouts)
-    ImageDraw.Draw(result).rectangle(point((123, 76, 143, 83)), fill=green)
+    ImageDraw.Draw(result).rectangle(point((17, 324, 37, 332)), fill=green)
     for prefix, string, x, y, step in [
-        ('readout', ' 78', 159, 69, 13), ('readout', '19:08', 156, 216, 13),
-        ('weekday', 'SAT', 138, 240, 15), ('date', '14', 141, 269, 19)
+        ('readout', ' 78', 50, 316, 15), ('readout', '19:08', 209, 316, 15),
+        ('weekday', 'SAT', 105, 350, 15)
     ]:
         for i, char in enumerate(string):
             result.alpha_composite(glyphs[(prefix, char)], point((x+i*step, y)))
+    date_image = Image.open(assets / 'day' / '14.png').convert('RGBA')
+    result.alpha_composite(date_image.resize((44*scale, 28*scale), Image.Resampling.LANCZOS),
+                           point((166, 346)))
     return result
 
 # A coherent snapshot: UTC+05:00 Saturday 22:08 and Saturday 19:08 in Cluj.

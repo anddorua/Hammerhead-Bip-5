@@ -1,7 +1,7 @@
 import { clujTime, localCalendar } from './time.js'
 
 const normal = hmUI.show_level.ONLY_NORMAL
-const axis = { x: 160, y: 181 }
+const axis = { x: 160, y: 154 }
 const minuteMs = 60000
 
 function image(src, x, y) {
@@ -37,15 +37,15 @@ function bitmapField(x, y, count, step, prefix) {
 }
 
 function fillBattery() {
-  const x = 123
-  const y = 76
-  const h = 8
+  const x = 17
+  const y = 324
+  const h = 9
   const fill = hmUI.createWidget(hmUI.widget.FILL_RECT, {
     x, y, w: 1, h, color: 0x00efa7, show_level: normal
   })
   let previous = -1
   return function update(percent) {
-    const width = Math.round(percent * 27 / 100)
+    const width = Math.round(percent * 25 / 100)
     if (width === previous) return
     if (width > 0) fill.setProperty(hmUI.prop.MORE, { x, y, w: width, h })
     fill.setProperty(hmUI.prop.VISIBLE, width > 0)
@@ -61,21 +61,21 @@ WatchFace({
     const battery = hmSensor.createSensor(hmSensor.id.BATTERY)
     image('dial.png', 0, 0)
     hmUI.createWidget(hmUI.widget.TIME_POINTER, {
-      ...handOptions('hour', 'hour.png', 12, 106),
-      ...handOptions('minute', 'minute.png', 10, 140),
-      ...handOptions('second', 'second.png', 7, 143),
+      ...handOptions('hour', 'hour.png', 12, 91),
+      ...handOptions('minute', 'minute.png', 10, 118),
+      ...handOptions('second', 'second.png', 7, 128),
       show_level: normal
     })
-    image('hub.png', 148, 169)
+    image('hub.png', 148, 142)
 
-    // Draw readouts above the hands for contrast when a hand passes behind them.
+    // Utility fields sit entirely below the square dial and the hand sweep.
     image('readouts.png', 0, 0)
     const setBatteryFill = fillBattery()
-    const setPercent = bitmapField(159, 69, 3, 13, 'readout/')
-    const setClujTime = bitmapField(156, 216, 5, 13, 'readout/')
-    const setWeekday = bitmapField(138, 240, 3, 15, 'weekday/')
-    const setDate = bitmapField(141, 269, 2, 19, 'date/')
-    const setSingleDate = bitmapField(151, 269, 1, 19, 'date/')
+    const setPercent = bitmapField(50, 316, 3, 15, 'readout/')
+    const setClujTime = bitmapField(209, 316, 5, 15, 'readout/')
+    const setWeekday = bitmapField(105, 350, 3, 15, 'weekday/')
+    const dateImage = image('day/--.png', 166, 346)
+    let previousDate = ''
 
     function refreshBattery() {
       const raw = battery.current
@@ -89,8 +89,10 @@ WatchFace({
       setClujTime(clujTime(utc))
       const calendar = localCalendar(clock.year, clock.month, clock.day)
       setWeekday(calendar.weekday)
-      setDate(calendar.date.length === 2 ? calendar.date : '  ')
-      setSingleDate(calendar.date.length === 1 ? calendar.date : ' ')
+      if (calendar.date !== previousDate) {
+        dateImage.setProperty(hmUI.prop.SRC, 'day/' + calendar.date + '.png')
+        previousDate = calendar.date
+      }
     }
 
     let timerId = null

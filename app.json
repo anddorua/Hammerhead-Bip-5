@@ -4,7 +4,7 @@
     "appId": 1007421,
     "appName": "Hammerhead",
     "appType": "watchface",
-    "version": { "code": 1, "name": "0.1.0" },
+    "version": { "code": 2, "name": "0.2.0" },
     "icon": "icon.png",
     "vender": "Hammerhead",
     "description": "Analog diver dial with Cluj time"
