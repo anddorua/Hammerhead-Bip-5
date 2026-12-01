@@ -1,32 +1,31 @@
 import { clujTime, localCalendar } from './time.js'
+import { layout } from './layout.js'
 
 const normal = hmUI.show_level.ONLY_NORMAL
-const axis = { x: 160, y: 154 }
+const axis = layout.axis
 const minuteMs = 60000
 
 function image(src, x, y) {
   return hmUI.createWidget(hmUI.widget.IMG, { src, x, y, show_level: normal })
 }
 
-function handOptions(prefix, path, pivotX, pivotY) {
+function handOptions(prefix, hand) {
   return {
-    [prefix + '_path']: path,
+    [prefix + '_path']: hand.path,
     [prefix + '_centerX']: axis.x,
     [prefix + '_centerY']: axis.y,
-    [prefix + '_posX']: pivotX,
-    [prefix + '_posY']: pivotY
+    [prefix + '_posX']: hand.x,
+    [prefix + '_posY']: hand.y
   }
 }
 
-function bitmapField(x, y, count, step, prefix) {
-  const slots = []
-  for (let i = 0; i < count; i++) {
-    slots.push(image(prefix + 'blank.png', x + i * step, y))
-  }
+// One image slot per character; slot positions come from layout.js (the colon is narrower).
+function bitmapField(field, prefix) {
+  const slots = field.x.map((x) => image(prefix + 'blank.png', x, field.y))
   let previous = ''
   return function update(value) {
     if (value === previous) return
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < slots.length; i++) {
       if (value[i] === previous[i]) continue
       const character = value[i] || ' '
       const name = { ' ': 'blank', ':': 'colon', '-': 'dash' }[character] || character
@@ -37,19 +36,19 @@ function bitmapField(x, y, count, step, prefix) {
 }
 
 function fillBattery() {
-  const x = 37
-  const y = 356
-  const h = 9
+  const { x, y, w, h, color, lowColor, lowLevel } = layout.battery
   const fill = hmUI.createWidget(hmUI.widget.FILL_RECT, {
-    x, y, w: 1, h, color: 0x00efa7, show_level: normal
+    x, y, w: 1, h, color, show_level: normal
   })
-  let previous = -1
+  let previous = ''
   return function update(percent) {
-    const width = Math.round(percent * 25 / 100)
-    if (width === previous) return
-    if (width > 0) fill.setProperty(hmUI.prop.MORE, { x, y, w: width, h })
+    const width = Math.round(percent * w / 100)
+    const fillColor = percent <= lowLevel ? lowColor : color
+    const key = width + ':' + fillColor
+    if (key === previous) return
+    if (width > 0) fill.setProperty(hmUI.prop.MORE, { x, y, w: width, h, color: fillColor })
     fill.setProperty(hmUI.prop.VISIBLE, width > 0)
-    previous = width
+    previous = key
   }
 }
 
@@ -59,22 +58,23 @@ WatchFace({
   build() {
     const clock = hmSensor.createSensor(hmSensor.id.TIME)
     const battery = hmSensor.createSensor(hmSensor.id.BATTERY)
+    // dial.png also carries the static footer: calendar window, battery outline, labels.
     image('dial.png', 0, 0)
     hmUI.createWidget(hmUI.widget.TIME_POINTER, {
-      ...handOptions('hour', 'hour.png', 12, 91),
-      ...handOptions('minute', 'minute.png', 10, 118),
-      ...handOptions('second', 'second.png', 7, 128),
+      ...handOptions('hour', layout.hands.hour),
+      ...handOptions('minute', layout.hands.minute),
+      ...handOptions('second', layout.hands.second),
       show_level: normal
     })
-    image('hub.png', 148, 142)
+    image('hub.png', layout.hub.x, layout.hub.y)
 
     // Utility fields sit entirely below the square dial and the hand sweep.
-    image('readouts.png', 0, 0)
     const setBatteryFill = fillBattery()
-    const setPercent = bitmapField(70, 348, 3, 15, 'readout/')
-    const setClujTime = bitmapField(209, 348, 5, 15, 'readout/')
-    const setWeekday = bitmapField(108, 319, 3, 15, 'weekday/')
-    const dateImage = image('day/--.png', 168, 315)
+    const setPercent = bitmapField(layout.percent, 'readout/')
+    const setClujTime = bitmapField(layout.time, 'readout/')
+    const weekdayImage = image('weekday/none.png', layout.weekday.x, layout.weekday.y)
+    const dateImage = image('day/--.png', layout.date.x, layout.date.y)
+    let previousWeekday = ''
     let previousDate = ''
 
     function refreshBattery() {
@@ -88,7 +88,11 @@ WatchFace({
     function refreshClock(utc) {
       setClujTime(clujTime(utc))
       const calendar = localCalendar(clock.year, clock.month, clock.day)
-      setWeekday(calendar.weekday)
+      if (calendar.weekday !== previousWeekday) {
+        const name = calendar.weekday === '---' ? 'none' : calendar.weekday
+        weekdayImage.setProperty(hmUI.prop.SRC, 'weekday/' + name + '.png')
+        previousWeekday = calendar.weekday
+      }
       if (calendar.date !== previousDate) {
         dateImage.setProperty(hmUI.prop.SRC, 'day/' + calendar.date + '.png')
         previousDate = calendar.date
