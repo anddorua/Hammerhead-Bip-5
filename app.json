@@ -1,0 +1,23 @@
+{
+  "configVersion": "v2",
+  "app": {
+    "appId": 1007421,
+    "appName": "Hammerhead",
+    "appType": "watchface",
+    "version": { "code": 1, "name": "0.1.0" },
+    "icon": "icon.png",
+    "vender": "Hammerhead",
+    "description": "Analog diver dial with Cluj time"
+  },
+  "permissions": [],
+  "runtime": { "apiVersion": { "minVersion": "1.0.0", "compatible": "1.0.0", "target": "2.1.0" } },
+  "targets": {
+    "320x380-bip-5": {
+      "module": { "watchface": { "path": "watchface/index", "main": 1 } },
+      "platforms": [{ "name": "bip-5", "deviceSource": 8454401 }],
+      "designWidth": 320
+    }
+  },
+  "i18n": { "en-US": { "appName": "Hammerhead" } },
+  "defaultLanguage": "en-US"
+}
