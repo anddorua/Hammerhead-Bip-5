@@ -127,9 +127,9 @@ rd = ImageDraw.Draw(readouts)
 # Both footer rows are below the 300-pixel square and outside all hand sweeps.
 rounded(rd, (0, 309, 319, 379), 0, 'black')
 line(rd, (24, 309), (296, 309), '#3b686d', 1)
-rounded(rd, (14, 352, 45, 368), 3, navy, white, 1.4)
-rounded(rd, (45, 357, 49, 363), 1, navy, white, 1.2)
-text(rd, '%', (105, 360), 21)
+rounded(rd, (34, 352, 65, 368), 3, navy, white, 1.4)
+rounded(rd, (65, 357, 69, 363), 1, navy, white, 1.2)
+text(rd, '%', (125, 360), 21)
 text(rd, 'CLUJ', (170, 360), 20)
 line(rd, (81, 329), (96, 329), cyan, 2)
 line(rd, (222, 329), (237, 329), cyan, 2)
@@ -168,9 +168,9 @@ def preview(hour, minute, second):
                                                resample=Image.Resampling.BICUBIC))
     result.alpha_composite(hub, point((148, 142)))
     result.alpha_composite(readouts)
-    ImageDraw.Draw(result).rectangle(point((17, 356, 37, 364)), fill=green)
+    ImageDraw.Draw(result).rectangle(point((37, 356, 57, 364)), fill=green)
     for prefix, string, x, y, step in [
-        ('readout', ' 78', 50, 348, 15), ('readout', '19:08', 209, 348, 15),
+        ('readout', ' 78', 70, 348, 15), ('readout', '19:08', 209, 348, 15),
         ('weekday', 'SAT', 108, 319, 15)
     ]:
         for i, char in enumerate(string):

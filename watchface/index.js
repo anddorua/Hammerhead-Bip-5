@@ -37,7 +37,7 @@ function bitmapField(x, y, count, step, prefix) {
 }
 
 function fillBattery() {
-  const x = 17
+  const x = 37
   const y = 356
   const h = 9
   const fill = hmUI.createWidget(hmUI.widget.FILL_RECT, {
@@ -71,7 +71,7 @@ WatchFace({
     // Utility fields sit entirely below the square dial and the hand sweep.
     image('readouts.png', 0, 0)
     const setBatteryFill = fillBattery()
-    const setPercent = bitmapField(50, 348, 3, 15, 'readout/')
+    const setPercent = bitmapField(70, 348, 3, 15, 'readout/')
     const setClujTime = bitmapField(209, 348, 5, 15, 'readout/')
     const setWeekday = bitmapField(108, 319, 3, 15, 'weekday/')
     const dateImage = image('day/--.png', 168, 315)
