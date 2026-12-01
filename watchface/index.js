@@ -73,8 +73,8 @@ WatchFace({
     const setBatteryFill = fillBattery()
     const setPercent = bitmapField(50, 348, 3, 15, 'readout/')
     const setClujTime = bitmapField(209, 348, 5, 15, 'readout/')
-    const setWeekday = bitmapField(105, 319, 3, 15, 'weekday/')
-    const dateImage = image('day/--.png', 166, 315)
+    const setWeekday = bitmapField(108, 319, 3, 15, 'weekday/')
+    const dateImage = image('day/--.png', 168, 315)
     let previousDate = ''
 
     function refreshBattery() {

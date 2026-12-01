@@ -133,7 +133,8 @@ text(rd, '%', (105, 360), 21)
 text(rd, 'CLUJ', (170, 360), 20)
 line(rd, (81, 329), (96, 329), cyan, 2)
 line(rd, (222, 329), (237, 329), cyan, 2)
-rounded(rd, (164, 314, 212, 344), 5, navy, light, 1.5)
+rounded(rd, (100, 314, 220, 344), 5, navy, light, 1.5)
+line(rd, (160, 317), (160, 341), light, 1)
 
 save(readouts, 'readouts.png')
 
@@ -170,13 +171,13 @@ def preview(hour, minute, second):
     ImageDraw.Draw(result).rectangle(point((17, 356, 37, 364)), fill=green)
     for prefix, string, x, y, step in [
         ('readout', ' 78', 50, 348, 15), ('readout', '19:08', 209, 348, 15),
-        ('weekday', 'SAT', 105, 319, 15)
+        ('weekday', 'SAT', 108, 319, 15)
     ]:
         for i, char in enumerate(string):
             result.alpha_composite(glyphs[(prefix, char)], point((x+i*step, y)))
     date_image = Image.open(assets / 'day' / '14.png').convert('RGBA')
     result.alpha_composite(date_image.resize((44*scale, 28*scale), Image.Resampling.LANCZOS),
-                           point((166, 315)))
+                           point((168, 315)))
     return result
 
 # A coherent snapshot: UTC+05:00 Saturday 22:08 and Saturday 19:08 in Cluj.
