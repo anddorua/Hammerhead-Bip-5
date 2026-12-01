@@ -126,13 +126,14 @@ readouts = canvas(width, height)
 rd = ImageDraw.Draw(readouts)
 # Both footer rows are below the 300-pixel square and outside all hand sweeps.
 rounded(rd, (0, 309, 319, 379), 0, 'black')
-rounded(rd, (14, 320, 45, 336), 3, navy, white, 1.4)
-rounded(rd, (45, 325, 49, 331), 1, navy, white, 1.2)
-text(rd, '%', (105, 328), 21)
-text(rd, 'CLUJ', (170, 328), 20)
-line(rd, (81, 360), (96, 360), cyan, 2)
-line(rd, (222, 360), (237, 360), cyan, 2)
-rounded(rd, (164, 345, 212, 375), 5, navy, light, 1.5)
+line(rd, (24, 309), (296, 309), '#3b686d', 1)
+rounded(rd, (14, 352, 45, 368), 3, navy, white, 1.4)
+rounded(rd, (45, 357, 49, 363), 1, navy, white, 1.2)
+text(rd, '%', (105, 360), 21)
+text(rd, 'CLUJ', (170, 360), 20)
+line(rd, (81, 329), (96, 329), cyan, 2)
+line(rd, (222, 329), (237, 329), cyan, 2)
+rounded(rd, (164, 314, 212, 344), 5, navy, light, 1.5)
 
 save(readouts, 'readouts.png')
 
@@ -166,16 +167,16 @@ def preview(hour, minute, second):
                                                resample=Image.Resampling.BICUBIC))
     result.alpha_composite(hub, point((148, 142)))
     result.alpha_composite(readouts)
-    ImageDraw.Draw(result).rectangle(point((17, 324, 37, 332)), fill=green)
+    ImageDraw.Draw(result).rectangle(point((17, 356, 37, 364)), fill=green)
     for prefix, string, x, y, step in [
-        ('readout', ' 78', 50, 316, 15), ('readout', '19:08', 209, 316, 15),
-        ('weekday', 'SAT', 105, 350, 15)
+        ('readout', ' 78', 50, 348, 15), ('readout', '19:08', 209, 348, 15),
+        ('weekday', 'SAT', 105, 319, 15)
     ]:
         for i, char in enumerate(string):
             result.alpha_composite(glyphs[(prefix, char)], point((x+i*step, y)))
     date_image = Image.open(assets / 'day' / '14.png').convert('RGBA')
     result.alpha_composite(date_image.resize((44*scale, 28*scale), Image.Resampling.LANCZOS),
-                           point((166, 346)))
+                           point((166, 315)))
     return result
 
 # A coherent snapshot: UTC+05:00 Saturday 22:08 and Saturday 19:08 in Cluj.
