@@ -2,7 +2,7 @@
 export const layout = {
   "axis": {
     "x": 160,
-    "y": 154
+    "y": 190
   },
   "hands": {
     "hour": {
@@ -23,11 +23,11 @@ export const layout = {
   },
   "hub": {
     "x": 148,
-    "y": 142
+    "y": 178
   },
   "battery": {
     "x": 37,
-    "y": 357,
+    "y": 18,
     "w": 23,
     "h": 9,
     "color": 16751150,
@@ -40,7 +40,7 @@ export const layout = {
       87,
       102
     ],
-    "y": 348
+    "y": 9
   },
   "time": {
     "x": [
@@ -50,14 +50,14 @@ export const layout = {
       252,
       267
     ],
-    "y": 348
+    "y": 9
   },
   "weekday": {
     "x": 98,
-    "y": 312
+    "y": 346
   },
   "date": {
     "x": 162,
-    "y": 312
+    "y": 346
   }
 }

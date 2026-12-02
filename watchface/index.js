@@ -58,7 +58,7 @@ WatchFace({
   build() {
     const clock = hmSensor.createSensor(hmSensor.id.TIME)
     const battery = hmSensor.createSensor(hmSensor.id.BATTERY)
-    // dial.png also carries the static footer: calendar window, battery outline, labels.
+    // dial.png also carries the static readouts: calendar window, battery outline, labels.
     image('dial.png', 0, 0)
     hmUI.createWidget(hmUI.widget.TIME_POINTER, {
       ...handOptions('hour', layout.hands.hour),
@@ -68,7 +68,7 @@ WatchFace({
     })
     image('hub.png', layout.hub.x, layout.hub.y)
 
-    // Utility fields sit entirely below the square dial and the hand sweep.
+    // Status row above the dial and calendar below it, both outside the hand sweep.
     const setBatteryFill = fillBattery()
     const setPercent = bitmapField(layout.percent, 'readout/')
     const setClujTime = bitmapField(layout.time, 'readout/')

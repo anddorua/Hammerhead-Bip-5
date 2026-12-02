@@ -18,8 +18,10 @@ assets = root / 'assets' / '320x380-bip-5'
 
 S = 4
 W, H = 320, 380
-C = (160, 154)                 # hand axis
-DIAL = (10, 4, 310, 304)       # square dial, rounded
+# Status row on top, the 300 x 300 dial centred on the 380 px screen, the calendar below it.
+DY = 36                        # dial offset from the top; the dial art below is drawn for DY = 0
+C = (160, 154 + DY)            # hand axis = screen centre (160, 190)
+DIAL = (10, 4 + DY, 310, 304 + DY)  # square dial, rounded
 DIAL_R = 44                    # keeps the top corners clear of the screen's rounded cut-off
 
 # "Ocean" theme: blue dial, white lume, signal-orange minute hand.
@@ -34,18 +36,19 @@ T = dict(
     hand_rim='#0b1c31', hand_rim_w=1.5, hand_halo=0.6,
     collet='#c3ccd6', collet_edge='#3d4d60',
     second='#f5f9fb', second_w=2.0, hub_dot='#ff9a2e',
-    shark='#cfe0f0', shark_box=(124, 76, 196, 102),
+    shark='#cfe0f0', shark_box=(124, 76 + DY, 196, 102 + DY),
     win_frame='#c3ccd6', win_bg='#f5f9fb', win_ink='#0a2445', win_shadow=0.30,
     batt_outline='#f5f9fb', batt_fill='#ff9a2e', batt_low='#ff4b3a', batt_low_level=20,
     digits='#f5f9fb', pct_sign='#b8cbe0', label='#ff9a2e',
 )
 
-# Footer layout in screen pixels. Everything here stays below the dial (y > 304).
+# Readout layout in screen pixels. The status row sits above the dial (y < 40) and the
+# calendar window below it (y > 340), both outside every hand sweep.
 L = dict(
-    win=(96, 310, 224, 341), win_split=160,
-    weekday=(98, 312, 60, 27), date=(162, 312, 60, 27),
-    row_y=348, row_h=25,
-    batt_body=(34, 354, 63, 369), batt_fill=(37, 357, 60, 366),
+    win=(96, 344, 224, 375), win_split=160,
+    weekday=(98, 346, 60, 27), date=(162, 346, 60, 27),
+    row_y=9, row_h=25,
+    batt_body=(34, 15, 63, 30), batt_fill=(37, 18, 60, 27),
     pct_x=[72, 87, 102], pct_sign_x=119, label_right=208,
     time_x=[214, 229, 244, 252, 267],
 )
@@ -293,9 +296,10 @@ def build_hub():
     return img
 
 
-# ---------- dial and static footer ----------
+# ---------- dial and static readouts ----------
 
-HOUR_DOTS = [(102, 54), (218, 54), (60, 96), (260, 96), (60, 212), (260, 212), (102, 254), (218, 254)]
+HOUR_DOTS = [(x, y + DY) for x, y in
+             [(102, 54), (218, 54), (60, 96), (260, 96), (60, 212), (260, 212), (102, 254), (218, 254)]]
 
 
 def tick_radii():
@@ -329,7 +333,7 @@ def applied(dst, m):
 def build_dial():
     img = new(W, H, rgba(T['case']))
     dm = rrect_mask(W, H, DIAL, DIAL_R)
-    paint_img(img, dm, radial_gradient(img.size, (P(160), P(140)), P(215), T['dial_in'], T['dial_out']))
+    paint_img(img, dm, radial_gradient(img.size, (P(C[0]), P(C[1] - 14)), P(215), T['dial_in'], T['dial_out']))
     paint(img, ImageChops.subtract(dm, erode(dm, 1.2)), T['rehaut'])
 
     for tick, lo, dx, dy in tick_radii():
@@ -345,9 +349,9 @@ def build_dial():
             paint(img, blur(shift(m, 0.6, 1.0), 0.7), '#000000', T['shadow'] * 0.8)
         paint(img, m, color)
 
-    applied(img, poly_mask(W, H, [(135, 24), (185, 24), (160, 67)]))
-    for box in [(26, 147, 64, 161), (256, 147, 294, 161), (153, 250, 167, 288)]:
-        applied(img, rrect_mask(W, H, box, 2.5))
+    applied(img, poly_mask(W, H, [(135, 24 + DY), (185, 24 + DY), (160, 67 + DY)]))
+    for x0, y0, x1, y1 in [(26, 147, 64, 161), (256, 147, 294, 161), (153, 250, 167, 288)]:
+        applied(img, rrect_mask(W, H, (x0, y0 + DY, x1, y1 + DY), 2.5))
     for x, y in HOUR_DOTS:
         applied(img, circle_mask(W, H, (x, y), 12.5))
 
@@ -355,8 +359,8 @@ def build_dial():
     paint(img, blur(shift(sm, 0.6, 1.0), 0.8), '#000000', T['shadow'] * 0.7)
     paint(img, sm, T['shark'])
 
-    # Footer statics. Hands never reach below y = 290, so nothing here is overdrawn.
-    # No divider line: the blue dial against the dark case already separates the footer.
+    # Readout statics. Hands stay inside y = 64..316, so nothing here is overdrawn.
+    # No divider lines: the blue dial against the dark case already separates the blocks.
     x0, y0, x1, y1 = L['win']
     wm = rrect_mask(W, H, L['win'], 4)
     paint(img, blur(shift(wm, 0, 1.0), 1.0), '#000000', 0.6)
